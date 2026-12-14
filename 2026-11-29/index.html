@@ -929,7 +929,7 @@ function show(l,i,replay){
     $('title').textContent=s.t;$('body').textContent=s.b;
   $('pts').innerHTML=(s.p||[]).map(x=>`<li>${x}</li>`).join('');$('ptsH').hidden=!(s.p||[]).length;
   let ex='';
-  if(s.q)ex+=`<figure class="quote"><svg aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" style="flex:none;margin-top:2px"><path d="M2,20 v-8 q0,-9 9,-11 l1,3 q-5,2 -5,7 h5 v9z M14,20 v-8 q0,-9 9,-11 l1,3 q-5,2 -5,7 h5 v9z" fill="#EB5F6E"/></svg><div><blockquote>${s.q}</blockquote><figcaption>${s.qc||'劉群茂主任牧師．主日信息'}</figcaption></div></figure>`;
+  if(s.q)ex+=`<figure class="quote"><svg aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" style="flex:none;margin-top:2px"><path d="M2,20 v-8 q0,-9 9,-11 l1,3 q-5,2 -5,7 h5 v9z M14,20 v-8 q0,-9 9,-11 l1,3 q-5,2 -5,7 h5 v9z" fill="#EB5F6E"/></svg><div><blockquote>${s.q}</blockquote><figcaption>${s.qc||META.speaker+'．主日信息'}</figcaption></div></figure>`;
   if(s.v)ex+=s.v.map(k=>`<figure class="verse"><p>${V[k][0]}</p><cite>${V[k][1].includes('（')?V[k][1]:V[k][1]+'（和合本）'}</cite></figure>`).join('');
   if(s.html)ex+=s.html();$('extra').innerHTML=ex;$('extra').style.display=ex?'flex':'none';$('extra').style.flexDirection='column';$('extra').style.gap='10px';
   $('prev').disabled=!prevOf();
@@ -982,6 +982,9 @@ ui(want);start();
 const kick=e=>{if(e&&e.target.closest&&e.target.closest('#bgmBtn'))return;start();if(!au.paused||!want){removeEventListener('pointerdown',kick);removeEventListener('keydown',kick)}};
 addEventListener('pointerdown',kick);addEventListener('keydown',kick);
 mb.onclick=()=>{want=!want;ui(want);try{localStorage.setItem('wk-bgm',want?'1':'0')}catch(_){}if(want){start()}else{ramp(0,600,()=>au.pause())}};
+// [ENGINE] 按鈕音效：每個按鈕、連結、勾選框點下去都有一聲輕柔的「叮」（Web Audio 合成，不需音檔）；右上角喇叭關掉時一起靜音
+let sfxAc=null;const ding=()=>{if(!want)return;try{sfxAc=sfxAc||new(window.AudioContext||window.webkitAudioContext)();if(sfxAc.state==='suspended')sfxAc.resume();const t=sfxAc.currentTime,o=sfxAc.createOscillator(),g=sfxAc.createGain();o.type='sine';o.frequency.setValueAtTime(1320,t);o.frequency.exponentialRampToValueAtTime(990,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(sfxAc.destination);o.start(t);o.stop(t+.25)}catch(_){}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button,a[href],[role=button],[data-l],summary,input[type=checkbox],input[type=radio]'))ding()});
 if(reduce){try{svg.pauseAnimations()}catch(_){}}
 {const t=parseHash()||[0,0];L=-1;show(t[0],t[1],true)}
 // ----- 開場介紹卡 -----
